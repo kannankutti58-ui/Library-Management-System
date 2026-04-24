@@ -1,0 +1,196 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>Library Management System - Login</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .login-container {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 15px 35px rgba(0,0,0,0.2);
+            width: 400px;
+            padding: 40px;
+        }
+        .login-container h2 {
+            text-align: center;
+            margin-bottom: 30px;
+            color: #333;
+        }
+        .logo {
+            text-align: center;
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            margin-bottom: 5px;
+            color: #555;
+            font-weight: 500;
+        }
+        input, select {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+        button {
+            width: 100%;
+            padding: 12px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 5px;
+            font-size: 16px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+        button:hover {
+            background: #5a67d8;
+        }
+        .register-btn {
+            background: #27ae60;
+        }
+        .register-btn:hover {
+            background: #219a52;
+        }
+        .error {
+            color: #e74c3c;
+            text-align: center;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+        .success {
+            color: #27ae60;
+            text-align: center;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="logo">📚</div>
+        <h2>Library Management System</h2>
+        <div class="form-group">
+            <label>Username / Member ID</label>
+            <input type="text" id="username" placeholder="Enter username">
+        </div>
+        <div class="form-group">
+            <label>Password</label>
+            <input type="password" id="password" placeholder="Enter password">
+        </div>
+        <div class="form-group">
+            <label>Login As</label>
+            <select id="role">
+                <option value="admin">Admin</option>
+                <option value="member">Member</option>
+            </select>
+        </div>
+        <button onclick="login()">Login</button>
+        <button class="register-btn" onclick="showRegisterForm()">Register New Member</button>
+        <div id="errorMsg" class="error"></div>
+        <div id="successMsg" class="success"></div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8080/api';
+        
+        function login() {
+            const username = document.getElementById('username').value;
+            const password = document.getElementById('password').value;
+            const role = document.getElementById('role').value;
+            
+            document.getElementById('errorMsg').innerText = '';
+            
+            if (!username || !password) {
+                document.getElementById('errorMsg').innerText = 'Please enter username and password';
+                return;
+            }
+            
+            if (role === 'admin') {
+                // Admin credentials: username = "admin", password = "admin"
+                if (username === 'admin' && password === 'admin') {
+                    window.location.href = '/admin/dashboard';
+                } else {
+                    document.getElementById('errorMsg').innerText = 'Invalid admin credentials. Use username: admin, password: admin';
+                }
+            } else {
+                // Member login - check if member exists in database
+                fetch(`${API_BASE}/members/${username}`)
+                    .then(res => res.json())
+                    .then(data => {
+                        if (data.success && data.data) {
+                            localStorage.setItem('memberId', username);
+                            localStorage.setItem('memberName', data.data.name);
+                            window.location.href = '/member/dashboard';
+                        } else {
+                            document.getElementById('errorMsg').innerText = 'Member not found. Please register first.';
+                        }
+                    })
+                    .catch(err => {
+                        console.error(err);
+                        document.getElementById('errorMsg').innerText = 'Error connecting to server. Make sure the application is running.';
+                    });
+            }
+        }
+        
+        function showRegisterForm() {
+            const memberId = prompt('Enter Member ID (e.g., M001):');
+            if (!memberId) return;
+            const name = prompt('Enter Full Name:');
+            if (!name) return;
+            const email = prompt('Enter Email:');
+            const phone = prompt('Enter Phone Number:');
+            const type = prompt('Membership Type (REGULAR/PREMIUM):', 'REGULAR');
+            
+            if (!type || (type.toUpperCase() !== 'REGULAR' && type.toUpperCase() !== 'PREMIUM')) {
+                alert('Membership type must be REGULAR or PREMIUM');
+                return;
+            }
+            
+            fetch(`${API_BASE}/members/register`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    memberId: memberId,
+                    name: name,
+                    email: email || '',
+                    phone: phone || '',
+                    membershipType: type.toUpperCase()
+                })
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.success) {
+                    document.getElementById('successMsg').innerText = 'Registration successful! You can now login with Member ID: ' + memberId;
+                    setTimeout(() => {
+                        document.getElementById('successMsg').innerText = '';
+                    }, 5000);
+                } else {
+                    alert('Registration failed: ' + data.message);
+                }
+            })
+            .catch(err => {
+                alert('Error: ' + err.message);
+            });
+        }
+    </script>
+</body>
+</html>

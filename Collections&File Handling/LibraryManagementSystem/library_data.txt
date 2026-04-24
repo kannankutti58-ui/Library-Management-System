@@ -1,0 +1,15 @@
+===== LIBRARY MANAGEMENT SYSTEM DATA =====
+Generated on: Fri Apr 17 15:26:54 IST 2026
+
+===== TRANSACTION DATA =====
+Kutty | ISSUE | PR001 | Due Date: Wed Apr 22 15:20:06 IST 2026
+Kutty | RETURN | PR001 | Fine: ?0
+Kutty | ISSUE | PR001 | Due Date: Sun Apr 19 15:20:45 IST 2026
+Kutty | RETURN | PR001 | Fine: ?25
+Kutty | ISSUE | HI004 | Due Date: Wed Apr 22 15:24:09 IST 2026
+
+===== MEMBER DATA =====
+ID: Kutty, Name: Kutty, Type: REGULAR, Books Borrowed: 1, Total Fines: ?0.0
+
+===== RATINGS DATA =====
+Book ID: PR001, Average Rating: 5.0
